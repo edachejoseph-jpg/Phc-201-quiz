@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHC 201: Primary Health Care — Timed Assessment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle animations and progress transition */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-question {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    .timer-bar-transition {
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900 flex flex-col">
+  <!-- Top Navigation & Student Access Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          PHC
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            PHC 201: Primary Health Care — Timed Assessment
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            30 Questions • 60 Seconds per Question • Randomized Options
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Options Randomized Per Attempt
+        </span>
+        <button
+          id="copyLinkBtn"
+          type="button"
+          onclick="copyStudentLink()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+          title="Copy student test link"
+        >
+          <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span id="copyLinkText">Copy Student Test Link</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="hidden max-w-4xl w-full mx-auto px-4 sm:px-6 pt-3 no-print">
+    <div id="toastContent" class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 border">
+      <span id="toastMessage"></span>
+      <button type="button" onclick="hideToast()" class="text-current opacity-70 hover:opacity-100 font-semibold px-1 cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- START SCREEN -->
+    <section id="startScreen" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 animate-question">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold border border-teal-200/70">
+          Primary Health Care Practice Assessment
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200/70">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Options Randomized Per Attempt
+        </span>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+        PHC 201: Primary Health Care — Timed Assessment
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 mb-6 leading-relaxed">
+        Complete all <strong>30 multiple-choice questions</strong> covering foundations of Primary Health Care, health education, communication, reproductive health, HIV/VCT, family planning, iCCM, maternal signs, and care of the aged.
+      </p>
+
+      <!-- Rules Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-1">1-Minute Timer</div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Each question has a strict <strong>01:00 (60s)</strong> countdown. If time expires, it marks timed out and advances automatically.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-1">Unique Option Order</div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Answer choices (A–D) are freshly randomized for every student attempt with no going back to previous questions.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-1">Result Slip & Review</div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Receive your final score, grade, downloadable result slip, and full review of the exact options presented to you.
+          </p>
+        </div>
+      </div>
+
+      <!-- Student Details Form -->
+      <form id="startForm" onsubmit="startQuiz(event)" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Student Full Name <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="studentName"
+              type="text"
+              required
+              placeholder="e.g., Amina Yusuf"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
+            />
+          </div>
+          <div>
+            <label for="matricNumber" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Matriculation / Registration Number <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="matricNumber"
+              type="text"
+              required
+              placeholder="e.g., PHC/2024/018"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Instructor Settings & Result Collection (hidden when opened with ?mode=student) -->
+        <div id="instructorLinkPanel" class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleInstructorSettings()"
+            class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition cursor-pointer"
+          >
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+              <span class="text-sm font-bold text-slate-900">Instructor Settings &amp; Result Collection</span>
+              <span class="hidden sm:inline-block text-xs font-medium text-slate-500">(Webhook, Email &amp; Student Test Link)</span>
+            </div>
+            <svg id="settingsChevron" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="instructorSettingsBody" class="px-4 pb-4 pt-2 border-t border-slate-200/80 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="webhookUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Google Apps Script / Webhook URL (Optional)
+                </label>
+                <input
+                  id="webhookUrlInput"
+                  type="url"
+                  oninput="updateGeneratedStudentUrl()"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+                />
+              </div>
+              <div>
+                <label for="instructorEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Instructor Email Address (Optional)
+                </label>
+                <input
+                  id="instructorEmailInput"
+                  type="email"
+                  oninput="updateGeneratedStudentUrl()"
+                  placeholder="lecturer@university.edu.ng"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+                />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-teal-900">Generated Student Test Link</div>
+                <div id="studentAccessUrl" class="text-xs text-teal-800 truncate mt-0.5 font-mono"></div>
+              </div>
+              <button
+                type="button"
+                onclick="copyStudentLink()"
+                class="shrink-0 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                Generate &amp; Copy Student Test Link
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button
+            type="submit"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            Start Timed Assessment →
+          </button>
+        </div>
+      </form>
+
+      <!-- Instructor Gradebook & CSV Compiler (hidden when opened with ?mode=student) -->
+      <div id="instructorGradebookPanel" class="mt-8 pt-7 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Gradebook &amp; CSV Compiler</h3>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Automatically logs local device attempts, or import student result summaries and <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">.json</code> files to export a class CSV.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition">
+              <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Upload .JSON Files</span>
+              <input id="jsonUploadInput" type="file" accept=".json,application/json" multiple onchange="handleJsonFilesUpload(event)" class="hidden" />
+            </label>
+            <button
+              type="button"
+              onclick="exportGradebookCsv()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Export CSV (PHC_201_Results.csv)
+            </button>
+          </div>
+        </div>
+
+        <!-- Paste Student Result Summaries -->
+        <div class="mb-4 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <label for="pasteSummaryInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Paste One or More Student Result Summaries (from WhatsApp, Email, or LMS)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <textarea
+              id="pasteSummaryInput"
+              rows="2"
+              placeholder="Paste formatted student result slip(s) here..."
+              class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            ></textarea>
+            <button
+              type="button"
+              onclick="importPastedSummaries()"
+              class="sm:self-end px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+            >
+              Add to Gradebook
+            </button>
+          </div>
+        </div>
+
+        <!-- Compiled Gradebook Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Student Name</th>
+                <th class="py-2.5 px-3 font-bold">Matric Number</th>
+                <th class="py-2.5 px-3 font-bold">Score</th>
+                <th class="py-2.5 px-3 font-bold">%</th>
+                <th class="py-2.5 px-3 font-bold">Grade</th>
+                <th class="py-2.5 px-3 font-bold">Submitted At</th>
+                <th class="py-2.5 px-3 font-bold">Checksum</th>
+                <th class="py-2.5 px-3 font-bold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="gradebookTableBody" class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td colspan="8" class="py-5 px-3 text-center text-slate-400">
+                  No student records compiled yet. Complete an assessment, paste summaries, or upload .json slips.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <span id="gradebookCountLabel">0 records in gradebook</span>
+          <button type="button" onclick="clearGradebookRecords()" class="text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+            Clear Saved Records
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE QUIZ SCREEN -->
+    <section id="quizScreen" class="hidden space-y-4">
+      <!-- Top Status & Timer Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="questionCounter" class="text-sm sm:text-base font-bold text-slate-900">
+              Question 1 of 30
+            </span>
+            <span id="studentBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"></span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              Options Randomized Per Attempt
+            </span>
+          </div>
+
+          <!-- Countdown Timer Display -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 hidden sm:inline">Time Left:</span>
+            <div
+              id="timerBadge"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold tabular-nums bg-emerald-50 text-emerald-700 border border-emerald-200"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+              <span id="timerText">01:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="timerProgressBar" class="h-full bg-teal-600 rounded-full timer-bar-transition" style="width: 100%;"></div>
+        </div>
+
+        <!-- Overall Quiz Progress Mini-Bar -->
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <span id="overallProgressLabel">Progress: 0 / 30 completed</span>
+          <span id="secondsRemainingLabel">60s remaining</span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="questionCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 animate-question">
+        <div class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">
+          Section A • Multiple Choice (1 Mark)
+        </div>
+        <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6"></h2>
+
+        <div id="optionsContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS & REVIEW SCREEN -->
+    <section id="resultsScreen" class="hidden space-y-6 animate-question">
+      <!-- Score Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold border border-teal-200/80">
+                Assessment Completed
+              </span>
+              <span id="gradeBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                Passed
+              </span>
+              <span id="webhookStatusBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"></span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              PHC 201 Official Result Summary
+            </h2>
+            <p id="candidateSummary" class="text-sm font-medium text-slate-700 mt-1.5"></p>
+            <p id="completionTimestamp" class="text-xs text-slate-500 mt-1"></p>
+            <p id="checksumDisplay" class="text-xs font-mono text-teal-800 bg-teal-50 border border-teal-200/80 inline-block px-2.5 py-1 rounded-lg mt-2"></p>
+          </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              PHC 201 Official Result Summary
+            </h2>
+            <p id="candidateSummary" class="text-sm font-medium text-slate-700 mt-1.5"></p>
+            <p id="completionTimestamp" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+
+          <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 self-start md:self-auto">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Score</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-teal-700 tabular-nums">
+                <span id="finalScoreNum">0</span><span class="text-lg text-slate-400 font-semibold"> / 30</span>
+              </div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Percentage</div>
+              <div id="finalPercent" class="text-2xl font-bold text-slate-800 tabular-nums">0%</div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Grade</div>
+              <div id="finalLetterGrade" class="text-2xl font-extrabold text-teal-700">A</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown Counters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-center">
+            <div id="answeredCount" class="text-xl sm:text-2xl font-extrabold text-slate-800 tabular-nums">0</div>
+            <div class="text-xs font-medium text-slate-600">Answered</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3.5 text-center">
+            <div id="correctCount" class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums">0</div>
+            <div class="text-xs font-medium text-emerald-800">Correct</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200/80 p-3.5 text-center">
+            <div id="incorrectCount" class="text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums">0</div>
+            <div class="text-xs font-medium text-rose-800">Incorrect</div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 text-center">
+            <div id="timeoutCount" class="text-xl sm:text-2xl font-extrabold text-amber-700 tabular-nums">0</div>
+            <div class="text-xs font-medium text-amber-800">Timed Out</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex flex-wrap items-center gap-2.5 no-print">
+          <button
+            type="button"
+            onclick="copyFormattedSummary()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            Copy Result Summary
+          </button>
+          <button
+            type="button"
+            onclick="sendResultViaEmail()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Send via Email
+          </button>
+          <button
+            type="button"
+            onclick="downloadResultSlip()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download .TXT Slip
+          </button>
+          <button
+            type="button"
+            onclick="downloadResultJson()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+            Download .JSON File
+          </button>
+          <button
+            type="button"
+            onclick="retakeQuiz()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            Retake / Next Student
+          </button>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Review -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Question-by-Question Review (Your Shuffled Option Order)</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Shows the exact A, B, C, D option order presented to you, your selection, and the correct answer.</p>
+          </div>
+        </div>
+
+        <div id="reviewList" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    PHC 201: Primary Health Care — Timed Assessment • Per-Attempt Option Randomization Enabled
+  </footer>
+
+  <script>
+    // =========================================================================
+    // QUIZ DATA: All 30 PHC 201 Multiple-Choice Questions & Answer Key
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "According to the World Health Organization (WHO), health is:",
+        options: {
+          A: "A state of complete physical, mental and social well-being, not merely the absence of disease",
+          B: "The absence of disease or illness only",
+          C: "The ability to afford private healthcare",
+          D: "Freedom from old age and injury"
+        },
+        correct: "A",
+        explanation: "The WHO defines health positively as a state of complete physical, mental, and social well-being, not merely the absence of disease or infirmity."
+      },
+      {
+        id: 2,
+        question: "Poor sanitation and improper waste disposal in Nigeria can lead to diseases such as:",
+        options: {
+          A: "Haemophilia and sickle cell disease",
+          B: "Hypertension and diabetes only",
+          C: "Cholera and typhoid",
+          D: "Osteoporosis and arthritis"
+        },
+        correct: "C",
+        explanation: "Contaminated water, poor sanitation, and improper waste disposal facilitate faeco-oral transmission of enteric infections such as cholera and typhoid fever."
+      },
+      {
+        id: 3,
+        question: "Which source of healthcare in Nigeria includes herbalists and traditional birth attendants?",
+        options: {
+          A: "Faith-based healthcare",
+          B: "Non-governmental organisations",
+          C: "Government healthcare facilities",
+          D: "Traditional healthcare"
+        },
+        correct: "D",
+        explanation: "Herbalists, traditional healers, and traditional birth attendants (TBAs) are part of traditional healthcare."
+      },
+      {
+        id: 4,
+        question: "Primary health care was defined in the 1978 Declaration of:",
+        options: {
+          A: "Alma-Ata",
+          B: "Ottawa",
+          C: "Abuja",
+          D: "Geneva"
+        },
+        correct: "A",
+        explanation: "The landmark 1978 International Conference on Primary Health Care produced the Declaration of Alma-Ata."
+      },
+      {
+        id: 5,
+        question: "Which of the following is NOT one of the essential components of primary health care?",
+        options: {
+          A: "Immunization",
+          B: "Essential drugs",
+          C: "Organ transplantation",
+          D: "Safe water and basic sanitation"
+        },
+        correct: "C",
+        explanation: "Organ transplantation is a specialized tertiary procedure, whereas immunization, essential drugs, and safe water/sanitation are core PHC components."
+      },
+      {
+        id: 6,
+        question: "In the Nigerian health system, teaching hospitals and specialist centres belong to the:",
+        options: {
+          A: "Primary level",
+          B: "Secondary level",
+          C: "Community level",
+          D: "Tertiary level"
+        },
+        correct: "D",
+        explanation: "Teaching hospitals, federal medical centres, and specialist hospitals represent the tertiary level of care."
+      },
+      {
+        id: 7,
+        question: "Which PHC principle states that health services should be distributed according to people’s needs?",
+        options: {
+          A: "Equity",
+          B: "Accessibility",
+          C: "Affordability",
+          D: "Appropriate technology"
+        },
+        correct: "A",
+        explanation: "Equity in health means fair distribution of resources and services based on health needs rather than privilege or ability to pay."
+      },
+      {
+        id: 8,
+        question: "Health education is best described as the process of:",
+        options: {
+          A: "Giving orders that patients must obey without questions",
+          B: "Prescribing medicines to patients",
+          C: "Providing people with information, skills and motivation to make informed health decisions",
+          D: "Treating illnesses in hospitals"
+        },
+        correct: "C",
+        explanation: "Health education empowers individuals and communities with knowledge, practical skills, and motivation to make informed health choices."
+      },
+      {
+        id: 9,
+        question: "Why might a person who has health knowledge still fail to practise healthy behaviour?",
+        options: {
+          A: "Knowledge always changes behaviour automatically",
+          B: "Health behaviour cannot be learned",
+          C: "Culture and income never affect behaviour",
+          D: "Poverty, lack of facilities or limited access to services may prevent it"
+        },
+        correct: "D",
+        explanation: "Socioeconomic barriers such as poverty, cultural norms, lack of facilities, or poor access can prevent someone from acting on health knowledge."
+      },
+      {
+        id: 10,
+        question: "Which sequence correctly shows the basic elements of communication?",
+        options: {
+          A: "Sender → Message → Channel → Receiver → Feedback",
+          B: "Receiver → Channel → Sender → Message → Feedback",
+          C: "Message → Feedback → Sender → Channel → Receiver",
+          D: "Feedback → Sender → Receiver → Message → Channel"
+        },
+        correct: "A",
+        explanation: "Communication flows from a Sender encoding a Message through a Channel to a Receiver, who provides Feedback."
+      },
+      {
+        id: 11,
+        question: "Which of the following is a barrier to effective health education?",
+        options: {
+          A: "Use of visual aids",
+          B: "Encouraging questions",
+          C: "Use of complicated medical terminology",
+          D: "Asking the patient to explain instructions back"
+        },
+        correct: "C",
+        explanation: "Using complex medical jargon creates misunderstanding, whereas plain language, visual aids, questions, and teach-back improve comprehension."
+      },
+      {
+        id: 12,
+        question: "Which communication method involves showing clients how to perform an activity, such as using an inhaler or washing hands?",
+        options: {
+          A: "Lecture",
+          B: "Mass media",
+          C: "Question-and-answer",
+          D: "Demonstration"
+        },
+        correct: "D",
+        explanation: "Demonstration visually and practically shows clients how to carry out a specific skill or procedure."
+      },
+      {
+        id: 13,
+        question: "The principle of credibility in health education requires information to be:",
+        options: {
+          A: "Repeated several times",
+          B: "Accurate, reliable and evidence-based",
+          C: "Presented only through posters",
+          D: "Limited to what the patient already knows"
+        },
+        correct: "B",
+        explanation: "Credible health messages must be scientifically accurate, reliable, and grounded in sound evidence."
+      },
+      {
+        id: 14,
+        question: "Which statement correctly distinguishes health promotion from health education?",
+        options: {
+          A: "Health promotion only gives knowledge and skills",
+          B: "Health education includes policy-making, promotion does not",
+          C: "Health promotion is broader and includes policies, environments and community action",
+          D: "They mean exactly the same thing"
+        },
+        correct: "C",
+        explanation: "Health promotion encompasses health education alongside supportive policies, healthier environments, and community participation."
+      },
+      {
+        id: 15,
+        question: "Which statement about the father’s role in reproductive health is consistent with the notes?",
+        options: {
+          A: "It includes emotional support, shared decision-making, childcare and protection from violence",
+          B: "It is limited to financial support",
+          C: "He should make all decisions alone",
+          D: "He has no role after conception"
+        },
+        correct: "A",
+        explanation: "Male involvement in reproductive health includes emotional support, joint decision-making, active childcare, and safeguarding against abuse/violence."
+      },
+      {
+        id: 16,
+        question: "Adolescents with substance-use problems should be approached with:",
+        options: {
+          A: "Public shaming",
+          B: "Punishment before assessment",
+          C: "Confidentiality, empathy and non-judgmental communication",
+          D: "Ignoring the problem"
+        },
+        correct: "C",
+        explanation: "Confidential, empathetic, and non-judgmental care builds trust and encourages adolescents to seek assessment and support."
+      },
+      {
+        id: 17,
+        question: "HIV primarily attacks which cells of the immune system?",
+        options: {
+          A: "Red blood cells",
+          B: "Platelets",
+          C: "Neutrophils only",
+          D: "CD4 lymphocytes"
+        },
+        correct: "D",
+        explanation: "HIV targets CD4 T-lymphocytes (CD4 cells), gradually weakening cell-mediated immunity if untreated."
+      },
+      {
+        id: 18,
+        question: "HIV is NOT transmitted through:",
+        options: {
+          A: "Handshakes and hugging",
+          B: "Sharing contaminated needles",
+          C: "Mother-to-child transmission during breastfeeding",
+          D: "Unprotected sexual exposure"
+        },
+        correct: "A",
+        explanation: "Casual social contact like handshakes and hugging does not transmit HIV."
+      },
+      {
+        id: 19,
+        question: "A reactive HIV screening test means that:",
+        options: {
+          A: "The final diagnosis is automatically confirmed",
+          B: "Confirmatory testing is needed according to national guidelines",
+          C: "The person is definitely HIV-negative",
+          D: "No further testing is ever required"
+        },
+        correct: "B",
+        explanation: "A reactive screening test requires additional/confirmatory testing following national testing algorithms before a final diagnosis is made."
+      },
+      {
+        id: 20,
+        question: "A positive pregnancy test (detection of hCG) is classified as which type of sign of pregnancy?",
+        options: {
+          A: "Presumptive sign",
+          B: "Positive sign",
+          C: "Probable sign",
+          D: "Danger sign"
+        },
+        correct: "C",
+        explanation: "Detection of human chorionic gonadotropin (hCG) in urine or blood is a probable sign of pregnancy (not a definitive positive sign such as fetal heartbeat/ultrasound)."
+      },
+      {
+        id: 21,
+        question: "Family planning should be:",
+        options: {
+          A: "Voluntary and based on informed choice",
+          B: "Compulsory for all couples",
+          C: "Limited to married women only",
+          D: "Decided by health workers alone"
+        },
+        correct: "A",
+        explanation: "Ethical family planning is voluntary, rights-based, and grounded in full, informed choice."
+      },
+      {
+        id: 22,
+        question: "Which contraceptive method also reduces the risk of HIV and many other STIs?",
+        options: {
+          A: "Implants",
+          B: "Condoms",
+          C: "Injectable contraceptives",
+          D: "Intrauterine devices"
+        },
+        correct: "B",
+        explanation: "Male and female condoms act as barrier methods that reduce the transmission of HIV and other sexually transmitted infections."
+      },
+      {
+        id: 23,
+        question: "Which is one of the criteria for the Lactational Amenorrhea Method (LAM) to be effective?",
+        options: {
+          A: "The baby is over 12 months old",
+          B: "The mother has resumed menstruation",
+          C: "The baby is less than 6 months old",
+          D: "The baby is mostly formula-fed"
+        },
+        correct: "C",
+        explanation: "LAM requires three criteria: baby under 6 months old, amenorrhea (no menses returned), and exclusive or nearly exclusive breastfeeding."
+      },
+      {
+        id: 24,
+        question: "Which method is hormone-free, long-acting, reversible and can also be used for emergency contraception?",
+        options: {
+          A: "Copper intrauterine device (Cu-IUD)",
+          B: "Combined oral contraceptive pill",
+          C: "Contraceptive implant",
+          D: "Progestogen-only pill"
+        },
+        correct: "A",
+        explanation: "The Copper-bearing IUD (Cu-IUD) is non-hormonal, long-acting, reversible, and effective as emergency contraception when inserted within the appropriate window."
+      },
+      {
+        id: 25,
+        question: "Which statement about emergency contraception is correct?",
+        options: {
+          A: "It is an abortion medicine",
+          B: "It does not terminate an established pregnancy",
+          C: "It should be taken weeks after intercourse",
+          D: "It is a regular method for routine use"
+        },
+        correct: "B",
+        explanation: "Emergency contraception works mainly by preventing or delaying ovulation and does not terminate an already established pregnancy."
+      },
+      {
+        id: 26,
+        question: "Which conditions are commonly addressed through integrated community case management (iCCM) in children?",
+        options: {
+          A: "Cancer, stroke and kidney failure",
+          B: "Arthritis, glaucoma and osteoporosis",
+          C: "Diabetes, epilepsy and asthma only",
+          D: "Malaria, pneumonia and diarrhoea"
+        },
+        correct: "D",
+        explanation: "iCCM trains community health workers to assess, classify, and treat common childhood illnesses—specifically malaria, pneumonia, and diarrhoea."
+      },
+      {
+        id: 27,
+        question: "Which is a recommended management for uncomplicated acute diarrhoea in a child?",
+        options: {
+          A: "Routine antibiotics for every case",
+          B: "Oral rehydration solution (ORS), zinc where recommended and continued feeding",
+          C: "Stopping all feeding and breastfeeding",
+          D: "Giving only plain water and no ORS"
+        },
+        correct: "B",
+        explanation: "Standard management of acute uncomplicated childhood diarrhoea centers on ORS to prevent/treat dehydration, zinc supplementation, and continued feeding/breastfeeding."
+      },
+      {
+        id: 28,
+        question: "Which is a warning symptom of pre-eclampsia in pregnancy?",
+        options: {
+          A: "Mild tiredness after exercise",
+          B: "Slightly increased appetite",
+          C: "Severe headache with visual disturbance",
+          D: "Occasional mild back stretch"
+        },
+        correct: "C",
+        explanation: "Severe headache, blurred vision or visual disturbances, and epigastric pain are important warning signs of pre-eclampsia requiring urgent evaluation."
+      },
+      {
+        id: 29,
+        question: "A Mama Kit is best described as:",
+        options: {
+          A: "A replacement for skilled birth attendants",
+          B: "A kit for treating malaria",
+          C: "A set of equipment for surgery",
+          D: "A package of essential supplies to support a woman during childbirth"
+        },
+        correct: "D",
+        explanation: "A Mama Kit contains essential clean delivery and newborn care supplies to support safe childbirth, while never replacing skilled care."
+      },
+      {
+        id: 30,
+        question: "In the classification of the aged by age, “young-old” refers to people aged:",
+        options: {
+          A: "40–59 years",
+          B: "60–74 years",
+          C: "75–84 years",
+          D: "85 years and above"
+        },
+        correct: "B",
+        explanation: "Older adults are commonly categorized into young-old (60–74 years), middle-old/old-old (75–84 years), and oldest-old (85+ years)."
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT & PER-ATTEMPT SHUFFLED SESSION DATA
+    // =========================================================================
+    const QUESTION_TIME_LIMIT = 60; // Strict 60 seconds (1:00) per question
+    const ADVANCE_DELAY_MS = 220;   // Brief smooth visual confirmation before next question
+    const OPTION_LABELS = ["A", "B", "C", "D"];
+    const GRADEBOOK_STORAGE_KEY = "phc_201_gradebook_records_v1";
+
+    let currentIndex = 0;
+    let timeRemaining = QUESTION_TIME_LIMIT;
+    let timerInterval = null;
+    let advanceTimeout = null;
+    let isTransitioning = false;
+    let completedAtISO = "";
+    let latestAttemptPayload = null;
+
+    let studentInfo = {
+      name: "",
+      matric: ""
+    };
+
+    // Holds the randomized option mapping for the active student attempt:
+    // [{ id, question, explanation, shuffledOptions: { A, B, C, D }, correctLabel: 'A'|'B'|'C'|'D' }]
+    let sessionQuestions = [];
+
+    // Records per question: { questionId, selectedOption ('A'|'B'|'C'|'D'|null), status ('correct'|'incorrect'|'timed_out'), timeSpent }
+    let responses = [];
+
+    // =========================================================================
+    // FISHER-YATES OPTION RANDOMIZATION PER ATTEMPT
+    // =========================================================================
+    function fisherYatesShuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function buildRandomizedSessionQuestions() {
+      return QUESTIONS.map((q) => {
+        const entries = OPTION_LABELS.map((origKey) => ({
+          text: q.options[origKey],
+          isCorrect: origKey === q.correct
+        }));
+
+        const shuffled = fisherYatesShuffle(entries);
+        const shuffledOptions = {};
+        let correctLabel = "A";
+
+        shuffled.forEach((item, idx) => {
+          const newLabel = OPTION_LABELS[idx];
+          shuffledOptions[newLabel] = item.text;
+          if (item.isCorrect) {
+            correctLabel = newLabel;
+          }
+        });
+
+        return {
+          id: q.id,
+          question: q.question,
+          explanation: q.explanation,
+          shuffledOptions: shuffledOptions,
+          correctLabel: correctLabel
+        };
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION, URL CONFIG & STUDENT LINK UTILITIES (?mode=student)
+    // =========================================================================
+    function getUrlConfig() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return {
+          isStudent: params.get("mode") === "student",
+          webhook: (params.get("webhook") || "").trim(),
+          email: (params.get("email") || "").trim()
+        };
+      } catch (err) {
+        return { isStudent: false, webhook: "", email: "" };
+      }
+    }
+
+    function isStudentMode() {
+      return getUrlConfig().isStudent;
+    }
+
+    function getActiveWebhookUrl() {
+      const urlParam = getUrlConfig().webhook;
+      if (urlParam) return urlParam;
+      const input = document.getElementById("webhookUrlInput");
+      return input ? input.value.trim() : "";
+    }
+
+    function getActiveInstructorEmail() {
+      const emailParam = getUrlConfig().email;
+      if (emailParam) return emailParam;
+      const input = document.getElementById("instructorEmailInput");
+      return input ? input.value.trim() : "";
+    }
+
+    function getStudentAccessUrl() {
+      const webhookVal = getActiveWebhookUrl();
+      const emailVal = getActiveInstructorEmail();
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("mode", "student");
+        if (webhookVal) {
+          url.searchParams.set("webhook", webhookVal);
+        } else {
+          url.searchParams.delete("webhook");
+        }
+        if (emailVal) {
+          url.searchParams.set("email", emailVal);
+        } else {
+          url.searchParams.delete("email");
+        }
+        return url.href;
+      } catch (err) {
+        const base = (window.location.href || "phc-201-timed-quiz.html").split("?")[0];
+        const parts = ["mode=student"];
+        if (webhookVal) parts.push("webhook=" + encodeURIComponent(webhookVal));
+        if (emailVal) parts.push("email=" + encodeURIComponent(emailVal));
+        return base + "?" + parts.join("&");
+      }
+    }
+
+    function updateGeneratedStudentUrl() {
+      const el = document.getElementById("studentAccessUrl");
+      if (el) {
+        el.textContent = getStudentAccessUrl();
+      }
+    }
+
+    function toggleInstructorSettings() {
+      const body = document.getElementById("instructorSettingsBody");
+      const chevron = document.getElementById("settingsChevron");
+      if (!body) return;
+      body.classList.toggle("hidden");
+      if (chevron) {
+        chevron.classList.toggle("rotate-180");
+      }
+    }
+
+    function initAccessLinkDisplay() {
+      const cfg = getUrlConfig();
+      const webhookInput = document.getElementById("webhookUrlInput");
+      const emailInput = document.getElementById("instructorEmailInput");
+      if (webhookInput && cfg.webhook) webhookInput.value = cfg.webhook;
+      if (emailInput && cfg.email) emailInput.value = cfg.email;
+
+      updateGeneratedStudentUrl();
+
+      if (cfg.isStudent) {
+        const instructorPanel = document.getElementById("instructorLinkPanel");
+        const gradebookPanel = document.getElementById("instructorGradebookPanel");
+        const headerCopyBtn = document.getElementById("copyLinkBtn");
+        if (instructorPanel) instructorPanel.classList.add("hidden");
+        if (gradebookPanel) gradebookPanel.classList.add("hidden");
+        if (headerCopyBtn) headerCopyBtn.classList.add("hidden");
+      } else {
+        renderGradebookTable();
+      }
+    }
+
+    function getStudentAccessUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("mode", "student");
+        return url.href;
+      } catch (err) {
+        const base = (window.location.href || "phc-201-timed-quiz.html").split("?")[0];
+        return base + "?mode=student";
+      }
+    }
+
+    function initAccessLinkDisplay() {
+      const studentUrl = getStudentAccessUrl();
+      const el = document.getElementById("studentAccessUrl");
+      if (el) {
+        el.textContent = studentUrl;
+      }
+
+      if (isStudentMode()) {
+        const instructorPanel = document.getElementById("instructorLinkPanel");
+        if (instructorPanel) {
+          instructorPanel.classList.add("hidden");
+        }
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      const content = document.getElementById("toastContent");
+      const msg = document.getElementById("toastMessage");
+
+      content.className = "rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 border ";
+      if (type === "success") {
+        content.className += "bg-emerald-50 text-emerald-800 border-emerald-200";
+      } else if (type === "warning") {
+        content.className += "bg-amber-50 text-amber-800 border-amber-200";
+      } else {
+        content.className += "bg-slate-800 text-white border-slate-700";
+      }
+
+      msg.textContent = message;
+      banner.classList.remove("hidden");
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    function copyStudentLink() {
+      const linkToCopy = getStudentAccessUrl();
+      let copied = false;
+
+      // Use execCommand fallback compatible with sandboxed iFrames
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = linkToCopy;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.left = "-9999px";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(tempInput);
+      } catch (err) {
+        copied = false;
+      }
+
+      if (copied) {
+        const btnText = document.getElementById("copyLinkText");
+        if (btnText) {
+          const prev = btnText.textContent;
+          btnText.textContent = "Copied!";
+          setTimeout(() => {
+            btnText.textContent = prev;
+          }, 1800);
+        }
+        showToast("Student test link copied! (" + linkToCopy + ")", "success");
+      } else {
+        showToast("Student Test Link: " + linkToCopy, "info");
+      }
+    }
+
+    // =========================================================================
+    // QUIZ LIFECYCLE & STRICT 60-SECOND TIMER
+    // =========================================================================
+    function clearTimers() {
+      if (timerInterval !== null) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (advanceTimeout !== null) {
+        clearTimeout(advanceTimeout);
+        advanceTimeout = null;
+      }
+    }
+
+    function startQuiz(event) {
+      if (event) event.preventDefault();
+      clearTimers();
+
+      const nameInput = document.getElementById("studentName");
+      const matricInput = document.getElementById("matricNumber");
+      const cleanName = nameInput ? nameInput.value.trim() : "";
+      const cleanMatric = matricInput ? matricInput.value.trim() : "";
+
+      if (!cleanName || !cleanMatric) {
+        showToast("Please enter both your Full Name and Matriculation / Registration Number to start.", "warning");
+        if (!cleanName && nameInput) nameInput.focus();
+        else if (matricInput) matricInput.focus();
+        return;
+      }
+
+      studentInfo = {
+        name: cleanName,
+        matric: cleanMatric
+      };
+
+      // Generate a fresh Fisher-Yates option permutation for every question on each attempt
+      sessionQuestions = buildRandomizedSessionQuestions();
+      responses = [];
+      currentIndex = 0;
+      isTransitioning = false;
+      completedAtISO = "";
+      latestAttemptPayload = null;
+
+      // Update student badge if provided
+      const badge = document.getElementById("studentBadge");
+      if (studentInfo.name || studentInfo.matric) {
+        const parts = [];
+        if (studentInfo.name) parts.push(studentInfo.name);
+        if (studentInfo.matric) parts.push(studentInfo.matric);
+        badge.textContent = parts.join(" • ");
+        badge.classList.remove("hidden");
+        badge.classList.add("inline-flex");
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("inline-flex");
+      }
+
+      hideToast();
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      renderQuestion(0);
+    }
+
+    function formatMMSS(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const timerText = document.getElementById("timerText");
+      const timerBadge = document.getElementById("timerBadge");
+      const progressBar = document.getElementById("timerProgressBar");
+      const secLabel = document.getElementById("secondsRemainingLabel");
+
+      timerText.textContent = formatMMSS(timeRemaining);
+      secLabel.textContent = `${timeRemaining}s remaining`;
+
+      const pct = Math.max(0, Math.min(100, (timeRemaining / QUESTION_TIME_LIMIT) * 100));
+      progressBar.style.width = `${pct}%`;
+
+      // Color warning states as time gets low (amber at <=20s, red at <=10s)
+      if (timeRemaining <= 10) {
+        timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold tabular-nums bg-rose-50 text-rose-700 border border-rose-200 animate-pulse";
+        progressBar.className = "h-full bg-rose-600 rounded-full timer-bar-transition";
+      } else if (timeRemaining <= 20) {
+        timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold tabular-nums bg-amber-50 text-amber-700 border border-amber-200";
+        progressBar.className = "h-full bg-amber-500 rounded-full timer-bar-transition";
+      } else {
+        timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold tabular-nums bg-emerald-50 text-emerald-700 border border-emerald-200";
+        progressBar.className = "h-full bg-teal-600 rounded-full timer-bar-transition";
+      }
+    }
+
+    function startQuestionTimer() {
+      clearTimers();
+      timeRemaining = QUESTION_TIME_LIMIT;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (isTransitioning) return;
+        timeRemaining -= 1;
+        updateTimerUI();
+
+        if (timeRemaining <= 0) {
+          clearTimers();
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion(index) {
+      const q = sessionQuestions[index];
+      if (!q) {
+        showResults();
+        return;
+      }
+
+      isTransitioning = false;
+      currentIndex = index;
+
+      document.getElementById("questionCounter").textContent = `Question ${index + 1} of ${sessionQuestions.length}`;
+      document.getElementById("overallProgressLabel").textContent = `Progress: ${responses.length} / ${sessionQuestions.length} completed`;
+
+      const card = document.getElementById("questionCard");
+      card.classList.remove("animate-question");
+      void card.offsetWidth; // Trigger reflow for smooth animation
+      card.classList.add("animate-question");
+
+      document.getElementById("questionText").textContent = `${q.id}. ${q.question}`;
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      OPTION_LABELS.forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.option = key;
+        btn.className =
+          "option-btn w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 active:scale-[0.995] transition flex items-start gap-3.5 cursor-pointer group";
+
+        btn.innerHTML = `
+          <span class="option-letter w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-teal-700 group-hover:text-white text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition">
+            ${key}
+          </span>
+          <span class="text-sm sm:text-base text-slate-800 font-medium leading-snug pt-1">
+            ${q.shuffledOptions[key]}
+          </span>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(key));
+        optionsContainer.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    function lockAllOptions(selectedKey) {
+      const buttons = document.querySelectorAll("#optionsContainer .option-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-teal-500", "hover:bg-teal-50/40", "cursor-pointer");
+        btn.classList.add("cursor-default");
+
+        const key = btn.dataset.option;
+        const letterEl = btn.querySelector(".option-letter");
+
+        if (key === selectedKey) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-teal-600", "bg-teal-50", "ring-2", "ring-teal-500/30");
+          letterEl.className = "option-letter w-8 h-8 rounded-lg bg-teal-700 text-white font-bold text-sm flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+    }
+
+    function advanceToNextQuestion() {
+      advanceTimeout = setTimeout(() => {
+        const nextIdx = currentIndex + 1;
+        if (nextIdx < sessionQuestions.length) {
+          renderQuestion(nextIdx);
+        } else {
+          showResults();
+        }
+      }, ADVANCE_DELAY_MS);
+    }
+
+    function handleSelectOption(selectedKey) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      clearTimers();
+
+      const q = sessionQuestions[currentIndex];
+      const timeSpent = QUESTION_TIME_LIMIT - timeRemaining;
+      const isCorrect = selectedKey === q.correctLabel;
+
+      responses.push({
+        questionId: q.id,
+        selectedOption: selectedKey,
+        status: isCorrect ? "correct" : "incorrect",
+        timeSpent: timeSpent
+      });
+
+      lockAllOptions(selectedKey);
+      document.getElementById("overallProgressLabel").textContent = `Progress: ${responses.length} / ${sessionQuestions.length} completed`;
+
+      advanceToNextQuestion();
+    }
+
+    function handleTimeOut() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      const q = sessionQuestions[currentIndex];
+      responses.push({
+        questionId: q.id,
+        selectedOption: null,
+        status: "timed_out",
+        timeSpent: QUESTION_TIME_LIMIT
+      });
+
+      // Disable options cleanly on timeout
+      const buttons = document.querySelectorAll("#optionsContainer .option-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-teal-500", "hover:bg-teal-50/40", "cursor-pointer");
+        btn.classList.add("opacity-50", "cursor-default");
+      });
+
+      document.getElementById("overallProgressLabel").textContent = `Progress: ${responses.length} / ${sessionQuestions.length} completed`;
+      showToast(`Time expired on Question ${q.id}. Moving to the next question...`, "warning");
+
+      advanceToNextQuestion();
+    }
+
+    // =========================================================================
+    // RESULTS, GRADE CALCULATION, CHECKSUM, WEBHOOK & EXPORTS
+    // =========================================================================
+    function computeVerificationChecksum(matric, name, score, total, submittedAt) {
+      const raw = `PHC201|${matric.toUpperCase()}|${name.toUpperCase()}|${score}/${total}|${submittedAt}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x1b873593;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const part1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      const part2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      return `PHC-${part1.slice(0, 4)}-${part2.slice(0, 4)}`;
+    }
+
+    function computeGrade(percentage) {
+      if (percentage >= 70) return { letter: "A", label: "Distinction • Passed", badgeClass: "bg-emerald-100 text-emerald-800" };
+      if (percentage >= 60) return { letter: "B", label: "Credit • Passed", badgeClass: "bg-teal-100 text-teal-800" };
+      if (percentage >= 50) return { letter: "C", label: "Merit • Passed", badgeClass: "bg-sky-100 text-sky-800" };
+      if (percentage >= 45) return { letter: "D", label: "Pass", badgeClass: "bg-amber-100 text-amber-800" };
+      return { letter: "F", label: "Below Pass Mark", badgeClass: "bg-rose-100 text-rose-800" };
+    }
+
+    function buildAttemptPayload() {
+      const correctCount = responses.filter((r) => r.status === "correct").length;
+      const totalQuestions = sessionQuestions.length;
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const grade = computeGrade(percentage);
+      const checksum = computeVerificationChecksum(
+        studentInfo.matric,
+        studentInfo.name,
+        correctCount,
+        totalQuestions,
+        completedAtISO
+      );
+
+      const answersDetail = sessionQuestions.map((q, idx) => {
+        const rec = responses[idx] || { selectedOption: null, status: "timed_out", timeSpent: QUESTION_TIME_LIMIT };
+        return {
+          q: q.id,
+          picked: rec.selectedOption || "-",
+          correct: q.correctLabel,
+          status: rec.status,
+          timeSpent: rec.timeSpent
+        };
+      });
+
+      return {
+        studentName: studentInfo.name,
+        matricNumber: studentInfo.matric,
+        course: "PHC 201",
+        score: correctCount,
+        total: totalQuestions,
+        percentage: percentage,
+        grade: grade.letter,
+        gradeLabel: grade.label,
+        submittedAt: completedAtISO,
+        checksum: checksum,
+        answers: answersDetail
+      };
+    }
+
+    async function submitToWebhookIfConfigured(payload) {
+      const webhookUrl = getActiveWebhookUrl();
+      const badge = document.getElementById("webhookStatusBadge");
+      if (!webhookUrl || !badge) {
+        if (badge) badge.classList.add("hidden");
+        return;
+      }
+
+      badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+      badge.textContent = "Submitting score to Instructor Server...";
+      badge.classList.remove("hidden");
+
+      try {
+        const response = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (response.ok || response.type === "opaque") {
+          badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          badge.textContent = "✓ Submitted to Instructor Server";
+        } else {
+          throw new Error("HTTP " + response.status);
+        }
+      } catch (err) {
+        // Fallback attempt with no-cors for Google Apps Script web apps that omit CORS headers
+        try {
+          await fetch(webhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200";
+          badge.textContent = "✓ Dispatched to Instructor Endpoint (Verify/Keep Backup Slip)";
+        } catch (fallbackErr) {
+          badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+          badge.textContent = "Offline / Server Unreachable — Use Copy Summary or Download Slip";
+        }
+      }
+    }
+
+    function showResults() {
+      clearTimers();
+      isTransitioning = false;
+      completedAtISO = new Date().toLocaleString();
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultsScreen").classList.remove("hidden");
+
+      const correctCount = responses.filter((r) => r.status === "correct").length;
+      const incorrectCount = responses.filter((r) => r.status === "incorrect").length;
+      const timeoutCount = responses.filter((r) => r.status === "timed_out").length;
+      const answeredCount = correctCount + incorrectCount;
+      const totalQuestions = sessionQuestions.length;
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const grade = computeGrade(percentage);
+
+      latestAttemptPayload = buildAttemptPayload();
+      saveRecordToGradebook(latestAttemptPayload);
+
+      document.getElementById("finalScoreNum").textContent = String(correctCount);
+      document.getElementById("finalPercent").textContent = `${percentage}%`;
+      document.getElementById("finalLetterGrade").textContent = grade.letter;
+      document.getElementById("answeredCount").textContent = String(answeredCount);
+      document.getElementById("correctCount").textContent = String(correctCount);
+      document.getElementById("incorrectCount").textContent = String(incorrectCount);
+      document.getElementById("timeoutCount").textContent = String(timeoutCount);
+
+      const gradeBadge = document.getElementById("gradeBadge");
+      gradeBadge.textContent = `${grade.label} (Grade ${grade.letter})`;
+      gradeBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${grade.badgeClass}`;
+
+      const candidateEl = document.getElementById("candidateSummary");
+      candidateEl.textContent = `Student: ${studentInfo.name} • Matric/ID: ${studentInfo.matric}`;
+
+      document.getElementById("completionTimestamp").textContent = `Submitted: ${completedAtISO} • Options Randomized Per Attempt`;
+      document.getElementById("checksumDisplay").textContent = `Verification Checksum: ${latestAttemptPayload.checksum}`;
+
+      submitToWebhookIfConfigured(latestAttemptPayload);
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildFormattedResultSummaryText(payload) {
+      const p = payload || latestAttemptPayload || buildAttemptPayload();
+      const answerChain = p.answers
+        .map((a) => `Q${a.q}:${a.picked}${a.status === "correct" ? "✓" : a.status === "timed_out" ? "⏱" : "✗"}`)
+        .join(" ");
+
+      return [
+        "=== PHC 201 OFFICIAL RESULT SLIP ===",
+        `Student Name: ${p.studentName}`,
+        `Matric No.: ${p.matricNumber}`,
+        `Score: ${p.score}/${p.total} (${p.percentage}%)`,
+        `Grade: ${p.grade} (${p.gradeLabel})`,
+        `Timestamp: ${p.submittedAt}`,
+        `Checksum: ${p.checksum}`,
+        `Answers: ${answerChain}`,
+        "==================================="
+      ].join("\n");
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.left = "-9999px";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function copyFormattedSummary() {
+      const summary = buildFormattedResultSummaryText(latestAttemptPayload);
+      const copied = copyTextFallback(summary);
+      if (copied) {
+        showToast("Formatted result summary copied! Paste it into WhatsApp, Email, or your LMS.", "success");
+      } else {
+        showToast("Unable to access clipboard automatically. Please download the .TXT or .JSON slip.", "warning");
+      }
+    }
+
+    function sendResultViaEmail() {
+      const p = latestAttemptPayload || buildAttemptPayload();
+      const instructorEmail = getActiveInstructorEmail();
+      const subject = `PHC 201 Result - ${p.studentName} (${p.matricNumber}) - ${p.score}/${p.total}`;
+      const body = buildFormattedResultSummaryText(p);
+      const mailtoHref = `mailto:${encodeURIComponent(instructorEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoHref;
+    }
+
+    function downloadResultJson() {
+      const p = latestAttemptPayload || buildAttemptPayload();
+      const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = (p.matricNumber || p.studentName || "Student").replace(/[^a-zA-Z0-9_-]/g, "_");
+      link.href = url;
+      link.download = `PHC_201_Result_${safeName}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("JSON result file downloaded. Upload or send this file to your instructor.", "success");
+    }
+
+    function showResults() {
+      clearTimers();
+      isTransitioning = false;
+      completedAtISO = new Date().toLocaleString();
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultsScreen").classList.remove("hidden");
+
+      const correctCount = responses.filter((r) => r.status === "correct").length;
+      const incorrectCount = responses.filter((r) => r.status === "incorrect").length;
+      const timeoutCount = responses.filter((r) => r.status === "timed_out").length;
+      const answeredCount = correctCount + incorrectCount;
+      const totalQuestions = sessionQuestions.length;
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const grade = computeGrade(percentage);
+
+      document.getElementById("finalScoreNum").textContent = String(correctCount);
+      document.getElementById("finalPercent").textContent = `${percentage}%`;
+      document.getElementById("finalLetterGrade").textContent = grade.letter;
+      document.getElementById("answeredCount").textContent = String(answeredCount);
+      document.getElementById("correctCount").textContent = String(correctCount);
+      document.getElementById("incorrectCount").textContent = String(incorrectCount);
+      document.getElementById("timeoutCount").textContent = String(timeoutCount);
+
+      const gradeBadge = document.getElementById("gradeBadge");
+      gradeBadge.textContent = `${grade.label} (Grade ${grade.letter})`;
+      gradeBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${grade.badgeClass}`;
+
+      const candidateEl = document.getElementById("candidateSummary");
+      const nameStr = studentInfo.name || "Unnamed Student";
+      const idStr = studentInfo.matric ? ` • Matric/ID: ${studentInfo.matric}` : "";
+      candidateEl.textContent = `Student: ${nameStr}${idStr}`;
+
+      document.getElementById("completionTimestamp").textContent = `Submitted: ${completedAtISO} • Options Randomized Per Attempt`;
+
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewList() {
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+
+      sessionQuestions.forEach((q, idx) => {
+        const rec = responses[idx] || {
+          questionId: q.id,
+          selectedOption: null,
+          status: "timed_out",
+          timeSpent: QUESTION_TIME_LIMIT
+        };
+
+        let statusBadge = "";
+        let borderStyle = "border-slate-200 bg-white";
+
+        if (rec.status === "correct") {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Correct (+1)</span>`;
+          borderStyle = "border-emerald-200 bg-emerald-50/20";
+        } else if (rec.status === "incorrect") {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Incorrect (0)</span>`;
+          borderStyle = "border-rose-200 bg-rose-50/20";
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Timed Out / Unanswered (0)</span>`;
+          borderStyle = "border-amber-200 bg-amber-50/20";
+        }
+
+        // Render all 4 shuffled options exactly as presented to this student
+        const optionsHtml = OPTION_LABELS.map((label) => {
+          const isTrueCorrect = label === q.correctLabel;
+          const isStudentPick = label === rec.selectedOption;
+
+          let rowClass = "border-slate-200 bg-white text-slate-700";
+          let tagHtml = "";
+
+          if (isTrueCorrect && isStudentPick) {
+            rowClass = "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold";
+            tagHtml = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-200/80 text-emerald-900">Your Choice • Correct</span>`;
+          } else if (isTrueCorrect) {
+            rowClass = "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-semibold";
+            tagHtml = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Correct Answer</span>`;
+          } else if (isStudentPick) {
+            rowClass = "border-rose-300 bg-rose-50 text-rose-900 font-semibold";
+            tagHtml = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">Your Choice</span>`;
+          }
+
+          return `
+            <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border text-xs sm:text-sm ${rowClass}">
+              <span class="font-bold w-5 shrink-0">${label}.</span>
+              <span class="flex-1 min-w-[180px]">${q.shuffledOptions[label]}</span>
+              ${tagHtml}
+            </div>
+          `;
+        }).join("");
+
+        const item = document.createElement("div");
+        item.className = `rounded-xl border ${borderStyle} p-4 sm:p-5`;
+        item.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Question ${q.id} • Time used: ${rec.timeSpent}s
+            </span>
+            ${statusBadge}
+          </div>
+
+          <p class="text-sm sm:text-base font-bold text-slate-900 mb-3">
+            ${q.question}
+          </p>
+
+          <div class="space-y-1.5 mb-3">
+            ${optionsHtml}
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 bg-white/90 rounded-lg p-3 border border-slate-200/70">
+            <strong class="text-slate-800">Explanation:</strong> ${q.explanation}
+          </p>
+        `;
+
+        reviewList.appendChild(item);
+      });
+    }
+
+    function downloadResultSlip() {
+      const correctCount = responses.filter((r) => r.status === "correct").length;
+      const incorrectCount = responses.filter((r) => r.status === "incorrect").length;
+      const timeoutCount = responses.filter((r) => r.status === "timed_out").length;
+      const totalQuestions = sessionQuestions.length;
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const grade = computeGrade(percentage);
+
+      const lines = [
+        "======================================================================",
+        "PHC 201: PRIMARY HEALTH CARE — TIMED ASSESSMENT RESULT SLIP",
+        "======================================================================",
+        `Student Name   : ${studentInfo.name || "Unnamed Student"}`,
+        `Matric / ID    : ${studentInfo.matric || "N/A"}`,
+        `Date & Time    : ${completedAtISO || new Date().toLocaleString()}`,
+        `Checksum       : ${latestAttemptPayload ? latestAttemptPayload.checksum : "N/A"}`,
+        `Option Mode    : Randomized Per Attempt (Fisher-Yates)`,
+        "----------------------------------------------------------------------",
+        `Total Score    : ${correctCount} / ${totalQuestions} (${percentage}%)`,
+        `Grade & Status : ${grade.letter} (${grade.label})`,
+        `Answered       : ${correctCount + incorrectCount} | Correct: ${correctCount} | Incorrect: ${incorrectCount} | Timed Out: ${timeoutCount}`,
+        "======================================================================",
+        "QUESTION-BY-QUESTION BREAKDOWN (SHUFFLED OPTION ORDER PRESENTED):",
+        ""
+      ];
+
+      sessionQuestions.forEach((q, idx) => {
+        const rec = responses[idx] || { selectedOption: null, status: "timed_out", timeSpent: QUESTION_TIME_LIMIT };
+        const pickedText = rec.selectedOption
+          ? `${rec.selectedOption}. ${q.shuffledOptions[rec.selectedOption]}`
+          : "None (Timed Out)";
+        const correctText = `${q.correctLabel}. ${q.shuffledOptions[q.correctLabel]}`;
+
+        lines.push(`Q${q.id}. ${q.question}`);
+        OPTION_LABELS.forEach((lbl) => {
+          lines.push(`   ${lbl}) ${q.shuffledOptions[lbl]}`);
+        });
+        lines.push(`   -> Status         : ${rec.status.toUpperCase()} (${rec.timeSpent}s)`);
+        lines.push(`   -> Student Pick   : ${pickedText}`);
+        lines.push(`   -> Correct Answer : ${correctText}`);
+        lines.push("");
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = (studentInfo.matric || studentInfo.name || "Student").replace(/[^a-zA-Z0-9_-]/g, "_");
+      link.href = url;
+      link.download = `PHC_201_Result_Slip_${safeName}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Result slip downloaded successfully.", "success");
+    }
+
+    function retakeQuiz() {
+      clearTimers();
+      isTransitioning = false;
+      responses = [];
+      sessionQuestions = [];
+      currentIndex = 0;
+      hideToast();
+
+      // Clear student inputs so the next student can enter their details cleanly
+      const nameInput = document.getElementById("studentName");
+      const matricInput = document.getElementById("matricNumber");
+      if (nameInput) nameInput.value = "";
+      if (matricInput) matricInput.value = "";
+
+      document.getElementById("resultsScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      if (!isStudentMode()) {
+        renderGradebookTable();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // INSTRUCTOR GRADEBOOK & CSV COMPILER (LOCAL STORAGE + PASTE + JSON UPLOAD)
+    // =========================================================================
+    function loadGradebookRecords() {
+      try {
+        const raw = localStorage.getItem(GRADEBOOK_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function persistGradebookRecords(records) {
+      try {
+        localStorage.setItem(GRADEBOOK_STORAGE_KEY, JSON.stringify(records));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function saveRecordToGradebook(record) {
+      if (!record || !record.studentName || !record.matricNumber) return false;
+      const records = loadGradebookRecords();
+      const key = `${record.matricNumber.toLowerCase()}|${record.checksum || record.submittedAt}`;
+      const exists = records.some(
+        (r) => `${(r.matricNumber || "").toLowerCase()}|${r.checksum || r.submittedAt}` === key
+      );
+      if (!exists) {
+        records.push({
+          studentName: record.studentName,
+          matricNumber: record.matricNumber,
+          score: Number(record.score) || 0,
+          total: Number(record.total) || 30,
+          percentage: Number(record.percentage) || 0,
+          grade: record.grade || "F",
+          submittedAt: record.submittedAt || new Date().toLocaleString(),
+          checksum: record.checksum || "MANUAL"
+        });
+        persistGradebookRecords(records);
+        return true;
+      }
+      return false;
+    }
+
+    function parsePastedResultSlips(rawText) {
+      const blocks = rawText.split(/===\s*PHC 201 OFFICIAL RESULT SLIP\s*===/i).filter((b) => b.trim());
+      const extracted = [];
+
+      blocks.forEach((block) => {
+        const nameMatch = block.match(/Student Name:\s*(.+)/i);
+        const matricMatch = block.match(/Matric No\.?:\s*(.+)/i);
+        const scoreMatch = block.match(/Score:\s*(\d+)\s*\/\s*(\d+)\s*\((\d+)%\)/i);
+        const gradeMatch = block.match(/Grade:\s*([A-F])/i);
+        const timeMatch = block.match(/Timestamp:\s*(.+)/i);
+        const checksumMatch = block.match(/Checksum:\s*(PHC-[A-Z0-9-]+)/i);
+
+        if (nameMatch && matricMatch && scoreMatch) {
+          const score = parseInt(scoreMatch[1], 10);
+          const total = parseInt(scoreMatch[2], 10) || 30;
+          const percentage = parseInt(scoreMatch[3], 10);
+          extracted.push({
+            studentName: nameMatch[1].trim(),
+            matricNumber: matricMatch[1].trim(),
+            score: score,
+            total: total,
+            percentage: percentage,
+            grade: gradeMatch ? gradeMatch[1].toUpperCase() : computeGrade(percentage).letter,
+            submittedAt: timeMatch ? timeMatch[1].trim() : new Date().toLocaleString(),
+            checksum: checksumMatch ? checksumMatch[1].trim() : "PASTED"
+          });
+        }
+      });
+
+      return extracted;
+    }
+
+    function importPastedSummaries() {
+      const textarea = document.getElementById("pasteSummaryInput");
+      if (!textarea || !textarea.value.trim()) {
+        showToast("Paste at least one formatted student result slip first.", "warning");
+        return;
+      }
+
+      const parsed = parsePastedResultSlips(textarea.value);
+      if (parsed.length === 0) {
+        showToast("Could not detect valid PHC 201 result slips in the pasted text.", "warning");
+        return;
+      }
+
+      let added = 0;
+      parsed.forEach((rec) => {
+        if (saveRecordToGradebook(rec)) added += 1;
+      });
+
+      textarea.value = "";
+      renderGradebookTable();
+      showToast(`Imported ${added} new student record(s) into the gradebook.`, "success");
+    }
+
+    async function handleJsonFilesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let added = 0;
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const items = Array.isArray(data) ? data : [data];
+          items.forEach((item) => {
+            if (item && item.studentName && item.matricNumber && typeof item.score !== "undefined") {
+              if (saveRecordToGradebook(item)) added += 1;
+            }
+          });
+        } catch (err) {
+          // Skip invalid JSON file
+        }
+      }
+
+      event.target.value = "";
+      renderGradebookTable();
+      showToast(`Uploaded and added ${added} new student record(s) from JSON file(s).`, "success");
+    }
+
+    function removeGradebookRecord(index) {
+      const records = loadGradebookRecords();
+      records.splice(index, 1);
+      persistGradebookRecords(records);
+      renderGradebookTable();
+    }
+
+    function clearGradebookRecords() {
+      persistGradebookRecords([]);
+      renderGradebookTable();
+      showToast("Cleared saved gradebook records on this device.", "info");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderGradebookTable() {
+      const tbody = document.getElementById("gradebookTableBody");
+      const countLabel = document.getElementById("gradebookCountLabel");
+      if (!tbody) return;
+
+      const records = loadGradebookRecords();
+      if (countLabel) {
+        countLabel.textContent = `${records.length} record${records.length === 1 ? "" : "s"} in gradebook`;
+      }
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-5 px-3 text-center text-slate-400">
+              No student records compiled yet. Complete an assessment, paste summaries, or upload .json slips.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records
+        .map(
+          (r, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(r.studentName)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHtml(r.matricNumber)}</td>
+            <td class="py-2.5 px-3 font-bold text-teal-800">${r.score}/${r.total}</td>
+            <td class="py-2.5 px-3 text-slate-700">${r.percentage}%</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.grade)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(r.submittedAt)}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${escapeHtml(r.checksum)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="removeGradebookRecord(${idx})" class="text-rose-600 hover:underline font-medium cursor-pointer">
+                Remove
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function csvCell(val) {
+      const str = String(val == null ? "" : val).replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function exportGradebookCsv() {
+      const records = loadGradebookRecords();
+      if (records.length === 0) {
+        showToast("No student records available to export yet.", "warning");
+        return;
+      }
+
+      const headers = [
+        "Student Name",
+        "Matric Number",
+        "Score",
+        "Total",
+        "Percentage",
+        "Grade",
+        "Submitted At",
+        "Checksum"
+      ];
+
+      const rows = records.map((r) =>
+        [
+          csvCell(r.studentName),
+          csvCell(r.matricNumber),
+          csvCell(r.score),
+          csvCell(r.total),
+          csvCell(r.percentage + "%"),
+          csvCell(r.grade),
+          csvCell(r.submittedAt),
+          csvCell(r.checksum)
+        ].join(",")
+      );
+
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "PHC_201_Results.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported ${records.length} student record(s) to PHC_201_Results.csv.`, "success");
+    }
+
+    // Initialize link display & student mode check on load
+    window.addEventListener("DOMContentLoaded", () => {
+      initAccessLinkDisplay();
+    });
+  </script>
+</body>
+</html>
